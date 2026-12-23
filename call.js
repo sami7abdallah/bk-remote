@@ -1,15 +1,21 @@
-// Runs unseen behind the call screen of a locked phone. It fetches BK's own voice while the phone still rings, so the answer is heard at once.
-// It can only play what BK already said. It sends no orders to the PC.
+// Runs unseen behind the call screen. It fetches BK's own voice while the phone still rings, so the answer is heard at once,
+// and it carries the answer It's me or Not me to the PC. It sends no other orders.
 import { makeLink } from './link.js';
 import { readKey } from './key.js';
 import { player, ready } from './voice.js';
-const app = window.BKCall, q = 'ring' + Date.now(), text = app.said(); let link = null;
+const app = window.BKCall, q = 'ring' + Date.now(), text = app.said(), id = app.ask(); let link = null, told = false;
 const says = player({ q, hold: true, patience: 20000, failed: () => app.silent(), ended: () => link?.send({ op: 'hush' }).catch(() => {}) });
 window.bkAnswer = () => { ready(); says.release(); };
+window.bkReply = async () => {
+  const mine = app.mine(); if (!mine || told || !link) return; told = true; says.stop(); const late = setTimeout(() => app.result('none'), 10000);
+  link.listen2 = m => { clearTimeout(late); app.result(m.done); };
+  for (let n = 0; n < 3; n++) try { await link.send({ op: 'mine', id, me: mine === 'me' }); return; } catch {}
+};
 ready(); if (app.answered()) window.bkAnswer();
 const master = await readKey().catch(() => null);
-if (!master || !text) says.add({ i: 0, rest: text || ' ' });
+if (!master || !text) { says.add({ i: 0, rest: text || ' ' }); if (id) app.result('none'); }
 else {
-  link = await makeLink(master, 'phone'); link.listen(m => { if (m.op === 'voice' && m.q === q) says.add(m); });
+  const l = await makeLink(master, 'phone'); l.listen(m => { if (m.op === 'voice' && m.q === q) says.add(m); if (m.op === 'mine' && m.id === id) l.listen2?.(m); }); link = l;
+  window.bkReply(); // pressed while this page was still loading
   for (let n = 0; n < 3; n++) try { await link.send({ op: 'say', q, text }); break; } catch {}
 }
