@@ -4,7 +4,7 @@ const app = window.BKApp, voiceOut = window.speechSynthesis; // BKApp exists onl
 let bkSays = null;
 const buzz = ms => app ? app.buzz(ms) : navigator.vibrate?.(ms), hush = () => { bkSays?.stop(); app ? app.hush() : voiceOut?.cancel(); };
 const $ = s => document.querySelector(s);
-const AR = { 'Scan the code': 'امسح الكود', 'Close': 'إغلاق', 'On your PC, open BK, then Settings, Phone remote, Pair my phone. Then press the button here.': 'في جهازك افتح BK، ثم الإعدادات، «ريموت الجوال»، «اربط جوالي». بعدها اضغط الزر هنا.', 'Point the camera at the code on your PC': 'وجّه الكاميرا إلى الكود الموجود على جهازك', 'The camera is not allowed. Turn it on for BK in the phone settings.': 'الكاميرا غير مسموحة. فعّلها لـ BK من إعدادات الجوال.', 'The microphone is not allowed. Turn it on for BK in the phone settings.': 'المايك غير مسموح. فعّله لـ BK من إعدادات الجوال.', 'This phone has no speech service. Install or turn on the Google app, or type.': 'لا توجد خدمة كلام في هذا الجوال. ثبّت تطبيق Google أو فعّله، أو اكتب.', 'That is not a BK code.': 'هذا ليس كود BK.', 'This phone has no voice for this language.': 'لا يوجد صوت لهذه اللغة في هذا الجوال.', 'locked': 'مقفل', 'BK is awake. Your PC is locked: questions and calendar work, WhatsApp needs you to unlock it.': 'BK صاحي. شاشة جهازك مقفلة: الأسئلة والمواعيد تعمل، لكن الواتساب يحتاج أن تفتح القفل.', 'Wake BK': 'صحّي BK', 'Put BK to sleep': 'نوّم BK', 'BK is awake': 'BK صاحي', 'BK is asleep': 'BK نايم', 'Looking for your PC…': 'أبحث عن جهازك…', 'Your PC is not answering. It may be off or without internet.': 'جهازك لا يرد. ممكن يكون مغلقًا أو بدون إنترنت.', 'Waking BK…': 'أصحّي BK…', 'Thinking…': 'أفكر…', 'Still working…': 'ما زلت أعمل…', 'Listening…': 'أسمعك…', 'Ask BK anything': 'اسأل BK أي شيء', 'Talk': 'تكلم', 'Send': 'إرسال', 'Yes': 'نعم', 'No': 'لا', 'BK wants your OK': 'يحتاج BK موافقتك', 'On your PC, open BK, then Settings, Phone remote, and scan the code with this phone.': 'في جهازك افتح BK، ثم الإعدادات، «ريموت الجوال»، وامسح الكود بهذا الجوال.', 'Your phone\'s clock is wrong. Set it to automatic.': 'ساعة جوالك غير صحيحة. اجعلها تلقائية.', 'This browser cannot listen. Use Chrome, or type.': 'هذا المتصفح لا يسمع. استخدم Chrome أو اكتب.', 'I did not hear anything.': 'لم أسمع شيئًا.', 'I cannot reach the message relay. Try again in a moment.': 'لا أقدر أصل إلى وسيط الرسائل. حاول بعد قليل.', 'No internet on this phone.': 'لا يوجد إنترنت في هذا الجوال.', 'Quieter': 'اخفض الصوت', 'Louder': 'ارفع الصوت', 'Play or pause': 'تشغيل أو إيقاف', 'Mute': 'اكتم', 'Next': 'التالي', 'Command shortened here': 'الأمر مختصر هنا', 'New code saved. This phone is now paired.': 'تم الحفظ. تم ربط هذا الجوال.' };
+const AR = { 'Let BK ring like a call': 'اسمح لـ BK أن يرن كالمكالمة', 'Scan the code': 'امسح الكود', 'Close': 'إغلاق', 'On your PC, open BK, then Settings, Phone remote, Pair my phone. Then press the button here.': 'في جهازك افتح BK، ثم الإعدادات، «ريموت الجوال»، «اربط جوالي». بعدها اضغط الزر هنا.', 'Point the camera at the code on your PC': 'وجّه الكاميرا إلى الكود الموجود على جهازك', 'The camera is not allowed. Turn it on for BK in the phone settings.': 'الكاميرا غير مسموحة. فعّلها لـ BK من إعدادات الجوال.', 'The microphone is not allowed. Turn it on for BK in the phone settings.': 'المايك غير مسموح. فعّله لـ BK من إعدادات الجوال.', 'This phone has no speech service. Install or turn on the Google app, or type.': 'لا توجد خدمة كلام في هذا الجوال. ثبّت تطبيق Google أو فعّله، أو اكتب.', 'That is not a BK code.': 'هذا ليس كود BK.', 'This phone has no voice for this language.': 'لا يوجد صوت لهذه اللغة في هذا الجوال.', 'locked': 'مقفل', 'BK is awake. Your PC is locked: questions and calendar work, WhatsApp needs you to unlock it.': 'BK صاحي. شاشة جهازك مقفلة: الأسئلة والمواعيد تعمل، لكن الواتساب يحتاج أن تفتح القفل.', 'Wake BK': 'صحّي BK', 'Put BK to sleep': 'نوّم BK', 'BK is awake': 'BK صاحي', 'BK is asleep': 'BK نايم', 'Looking for your PC…': 'أبحث عن جهازك…', 'Your PC is not answering. It may be off or without internet.': 'جهازك لا يرد. ممكن يكون مغلقًا أو بدون إنترنت.', 'Waking BK…': 'أصحّي BK…', 'Thinking…': 'أفكر…', 'Still working…': 'ما زلت أعمل…', 'Listening…': 'أسمعك…', 'Ask BK anything': 'اسأل BK أي شيء', 'Talk': 'تكلم', 'Send': 'إرسال', 'Yes': 'نعم', 'No': 'لا', 'BK wants your OK': 'يحتاج BK موافقتك', 'On your PC, open BK, then Settings, Phone remote, and scan the code with this phone.': 'في جهازك افتح BK، ثم الإعدادات، «ريموت الجوال»، وامسح الكود بهذا الجوال.', 'Your phone\'s clock is wrong. Set it to automatic.': 'ساعة جوالك غير صحيحة. اجعلها تلقائية.', 'This browser cannot listen. Use Chrome, or type.': 'هذا المتصفح لا يسمع. استخدم Chrome أو اكتب.', 'I did not hear anything.': 'لم أسمع شيئًا.', 'I cannot reach the message relay. Try again in a moment.': 'لا أقدر أصل إلى وسيط الرسائل. حاول بعد قليل.', 'No internet on this phone.': 'لا يوجد إنترنت في هذا الجوال.', 'Quieter': 'اخفض الصوت', 'Louder': 'ارفع الصوت', 'Play or pause': 'تشغيل أو إيقاف', 'Mute': 'اكتم', 'Next': 'التالي', 'Command shortened here': 'الأمر مختصر هنا', 'New code saved. This phone is now paired.': 'تم الحفظ. تم ربط هذا الجوال.' };
 let lang = localStorage.lang || (navigator.language.startsWith('ar') ? 'ar' : 'en');
 const t = s => lang === 'ar' ? AR[s] || s : s;
 const PATH = { mic: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3', stop: 'M7 7h10v10H7z', send: 'M5 12h14M13 6l6 6-6 6', down: 'M4 9v6h4l5 4V5L8 9zM17 12h5', up: 'M4 9v6h4l5 4V5L8 9zM17 12h5M19.500 9.500v5', mute: 'M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6', play: 'M5 5l8 7-8 7zM17 5v14M21 5v14', next: 'M5 5l10 7-10 7zM19 5v14' };
@@ -32,11 +32,12 @@ async function send(m, patience = 9000) {
 }
 function got(m) {
   if (m.op === 'voice') return void (bkSays?.q === m.q && bkSays.add(m));
+  if (m.op === 'push') return void app?.push?.(JSON.stringify(m.set));
   if (m.op === 'feel') return ghost.feel(['mad', 'shy'].includes(m.feel) ? m.feel : '');
   if (m.op === 'busy') { if (m.q === pending) { clearTimeout(timer); timer = setTimeout(() => { pending = null; show('idle', t('Your PC is not answering. It may be off or without internet.')); paint(); }, 150000); show('thinking', t('Still working…')); } return; }
   clearTimeout(timer); clearTimeout(hi);
   if (m.op === 'clock') { pending = null; show('idle', t('Your phone\'s clock is wrong. Set it to automatic.')); }
-  if (m.op === 'state') { on = m.on; $('#pc').textContent = (m.pc || '') + (m.locked ? ' · ' + t('locked') : ''); $('#pc').title = ''; if (!pending) show(on ? 'idle' : 'asleep', t(!on ? 'BK is asleep' : m.locked ? 'BK is awake. Your PC is locked: questions and calendar work, WhatsApp needs you to unlock it.' : 'BK is awake')); if (m.woke) buzz(60); if (want) doWant(); }
+  if (m.op === 'state') { on = m.on; $('#pc').textContent = (m.pc || '') + (m.locked ? ' · ' + t('locked') : ''); $('#pc').title = ''; if (!pending) show(on ? 'idle' : 'asleep', t(!on ? 'BK is asleep' : m.locked ? 'BK is awake. Your PC is locked: questions and calendar work, WhatsApp needs you to unlock it.' : 'BK is awake')); if (m.woke) buzz(60); if (want) doWant(); signUp(); }
   if (m.op === 'confirm') confirmCard(m);
   if (m.op === 'reply') {
     if (m.q && m.q !== pending) return; $('#talk').replaceChildren(); /* only the answer to the current task stays */ pending = null; on = true; show('idle');
@@ -102,8 +103,21 @@ window.bkVoice = s => {
   clearInterval(wave); ghost.level(0); if (s === 'missing') return show(mood, t('This phone has no voice for this language.'));
   if (s === 'on') { show('speaking'); wave = setInterval(() => ghost.level(Math.random() * .6), 110); } else if (mood === 'speaking') show('idle');
 };
+// Notifications: the PC sends the settings, Android signs up, and the PC gets this phone's address.
+let signed = false;
+function signUp() { if (signed || !app?.push) return; signed = true; link.send({ op: 'push' }).catch(() => { signed = false; }); }
+window.bkPush = token => {
+  if (token) link?.send({ op: 'token', token }).catch(() => {}); else signed = false;
+  if (token && !app.canRing()) { const b = el('button', 'pill', t('Let BK ring like a call')); b.onclick = () => { app.allowRing(); b.remove(); }; say(b); }
+};
+// The user answered BK's call
+function sayCall() {
+  want = ''; const text = app.said(); if (!text) return; hush(); $('#talk').replaceChildren(); say(line('bk', text)); let n = 0;
+  const go = () => { if (link && on) { const id = 'call' + Date.now(); sayWithBK(id, text); link.send({ op: 'say', q: id, text }).catch(() => {}); } else if (on === false || !link || ++n > 12) app.speak(text, /[\u0600-\u06ff]/.test(text) ? 'ar' : 'en-US'); else setTimeout(go, 400); };
+  go();
+}
 let want = '';
-window.bkAction = () => { want = app.action() || want; if (link && on !== null) doWant(); };
+window.bkAction = () => { want = app.action() || want; if (want === 'say') return sayCall(); if (link && on !== null) doWant(); };
 function doWant() { const w = want; want = ''; if (w === 'wake') wake(); if (w === 'talk') on ? listen() : wake(); }
 // Reads the pairing code with the camera, inside the app
 async function scan() {
@@ -144,4 +158,4 @@ addEventListener('hashchange', () => location.reload());
 document.addEventListener('visibilitychange', () => { if (link && !document.hidden && !pending && !link.alive()) connect(); });
 if (!app && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 if (app) want = app.action();
-connect();
+connect(); if (want === 'say') sayCall();
