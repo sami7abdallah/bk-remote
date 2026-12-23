@@ -40,7 +40,10 @@ export function mountGhost(host) {
   const id = 'mad' + Math.random().toString(36).slice(2, 7), grad = el('linearGradient', { id, x1: 0, y1: 0, x2: 0, y2: 1 }, el('defs', {}, svg));
   el('stop', { offset: '.35', 'stop-color': '#f0281e' }, grad); el('stop', { offset: '.85', 'stop-color': '#f0281e', 'stop-opacity': 0 }, grad);
   const red = el('path', { fill: `url(#${id})`, opacity: 0 }, g);
-  const cheeks = EYES.map(([cx], i) => el('ellipse', { cx: cx + (i ? 13 : -13), cy: 108, rx: 9.5, ry: 6, fill: '#ff7d9c', opacity: 0 }, g));
+  const cheeks = EYES.map(([cx], i) => el('ellipse', { cx: cx + (i ? 13 : -13), cy: 108, rx: 9.5, ry: 6, fill: '#ff4d5e', opacity: 0 }, g));
+  const flower = el('g', { opacity: 0 }, g); // a flower on its head when it is shy
+  for (let i = 0; i < 5; i++) { const a = (i * 72 - 90) * Math.PI / 180; el('circle', { cx: (Math.cos(a) * 9.5).toFixed(2), cy: (Math.sin(a) * 9.5).toFixed(2), r: 7.6, fill: '#ff3b57', stroke: '#c81e3a', 'stroke-width': 1 }, flower); }
+  el('circle', { cx: 0, cy: 0, r: 5.6, fill: '#ffd34d' }, flower);
   const eyes = EYES.map(([cx, cy]) => el('ellipse', { cx, cy, rx: EYE_R, ry: EYE_R, fill: '#000' }, g));
 
   const brows = [[70, 74, 93, 83], [130.5, 74, 107.5, 83]].map(([x1, y1, x2, y2]) => el('line', { x1, y1, x2, y2, stroke: '#000', 'stroke-width': 5.5, 'stroke-linecap': 'round', opacity: 0 }, g));
@@ -68,6 +71,7 @@ export function mountGhost(host) {
     body.setAttribute('d', shape); red.setAttribute('d', shape);
     s.mad = ease(s.mad, s.feel === 'mad' ? 1 : 0, k); s.shy = ease(s.shy, s.feel === 'shy' ? 1 : 0, k);
     red.setAttribute('opacity', s.mad.toFixed(3)); for (const c of cheeks) c.setAttribute('opacity', s.shy.toFixed(3));
+    flower.setAttribute('opacity', Math.min(1, s.shy * 1.5).toFixed(3)); flower.setAttribute('transform', `translate(131 37) rotate(${(still.matches ? 0 : Math.sin(s.phase * 1.6) * 8).toFixed(2)}) scale(${(.3 + .8 * s.shy).toFixed(3)})`);
     brows.forEach(b => { b.setAttribute('opacity', s.mad.toFixed(3)); b.setAttribute('transform', `translate(${s.cur[0].toFixed(2)} ${s.cur[1].toFixed(2)})`); });
     cheeks.forEach(c => c.setAttribute('transform', `translate(${s.cur[0].toFixed(2)} ${s.cur[1].toFixed(2)})`));
     const bob = still.matches ? 0 : Math.sin(t * 1.4) * 3;
