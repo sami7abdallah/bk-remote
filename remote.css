@@ -23,3 +23,4 @@ footer{padding:8px 14px 14px}#keys{display:flex;justify-content:center;gap:6px;m
 #mic,#send{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center}#mic{background:#fff;color:#000}#mic.on{animation:p 1.3s infinite}@keyframes p{from{box-shadow:0 0 0 0 #fff9}to{box-shadow:0 0 0 14px #fff0}}
 svg.i{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}[dir=rtl] #send svg{transform:scaleX(-1)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.scan{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center}.scan video{width:min(100%,60vh);aspect-ratio:1;object-fit:cover;border-radius:24px;border:2px solid #fff}
