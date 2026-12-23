@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' wss://broker.hivemq.com:8884 wss://broker.emqx.io:8084; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><meta name="theme-color" content="#000000"><meta name="color-scheme" content="dark">
+<title>BK</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="remote.css">
+</head>
+<body>
+<header><strong>BK</strong><span id="pc" role="status"></span><button id="lang"></button></header>
+<main>
+  <button id="ghost"></button>
+  <p id="status" role="status"></p>
+  <button id="wake" class="pill full"></button>
+  <div id="talk" aria-live="polite"></div>
+</main>
+<footer hidden>
+  <div id="keys"></div>
+  <form id="ask"><button type="button" id="mic"></button><input id="text" autocomplete="off" dir="auto" maxlength="2000"><button id="send"></button></form>
+</footer>
+<script type="module" src="remote.js"></script>
+</body>
+</html>
