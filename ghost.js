@@ -48,8 +48,10 @@ export function mountGhost(host) {
 
   const brows = [[70, 74, 93, 83], [130.5, 74, 107.5, 83]].map(([x1, y1, x2, y2]) => el('line', { x1, y1, x2, y2, stroke: '#000', 'stroke-width': 5.5, 'stroke-linecap': 'round', opacity: 0 }, g));
 
+  const zs = [0, 1, 2].map(() => { const z = el('text', { fill: '#fff', 'font-size': 26, 'font-weight': 700, 'font-family': 'Segoe UI, Roboto, sans-serif', opacity: 0 }, svg); z.textContent = 'Z'; return z; });
+
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const s = { state: 'idle', level: 0, lv: 0, look: [0, 0], cur: [0, 0], amp: 1, speed: 1, phase: 0, feel: '', mad: 0, shy: 0, lid: [1, 1], face: null, head: [0, 0], open: 1, nextBlink: 2500, blinkAt: -1e4, wide: 1 };
+  const s = { state: 'idle', level: 0, lv: 0, look: [0, 0], cur: [0, 0], amp: 1, speed: 1, phase: 0, feel: '', doze: 0, mad: 0, shy: 0, lid: [1, 1], face: null, head: [0, 0], open: 1, nextBlink: 2500, blinkAt: -1e4, wide: 1 };
   addEventListener('pointermove', e => {
     const r = svg.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height * .46), m = Math.hypot(dx, dy) || 1, k = Math.min(1, m / 260);
     s.look = [dx / m * k * 5, dy / m * k * 5];
@@ -57,6 +59,7 @@ export function mountGhost(host) {
   const ease = (a, b, k) => a + (b - a) * k;
   let last = performance.now();
   function frame(now) {
+    if (!svg.isConnected) return;
     const dt = Math.min(50, now - last); last = now;
     const st = s.state, k = 1 - Math.pow(.004, dt / 1000);
     s.lv = ease(s.lv, s.level, 1 - Math.pow(.00001, dt / 1000));
@@ -92,6 +95,12 @@ export function mountGhost(host) {
       e.setAttribute('cx', EYES[i][0] + s.cur[0]); e.setAttribute('cy', EYES[i][1] + s.cur[1]);
       e.setAttribute('rx', EYE_R * s.wide);
       e.setAttribute('ry', Math.max(1.3, EYE_R * s.wide * s.open * s.lid[i] * (st === 'asleep' ? 1 : blink)));
+    });
+    s.doze = ease(s.doze, st === 'asleep' ? 1 : 0, k); // Zzz drifts up from its head while it sleeps
+    zs.forEach((z, i) => {
+      const p = still.matches ? .2 + i * .27 : (now / 3600 + i / 3) % 1;
+      z.setAttribute('transform', `translate(${(150 + p * 28 + Math.sin(p * 7 + i) * 3).toFixed(1)} ${(80 - p * 40).toFixed(1)}) rotate(${(-10 + p * 18).toFixed(1)}) scale(${(.45 + p * .75).toFixed(3)})`);
+      z.setAttribute('opacity', (s.doze * Math.min(1, p * 6, (1 - p) * 3.5)).toFixed(3));
     });
     rings.forEach((r, i) => {
       const on = st === 'listening' && !still.matches, p = (now / 2400 + i / 3) % 1;
