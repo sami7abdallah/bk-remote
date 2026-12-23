@@ -6,7 +6,7 @@ const app = window.BKApp; // BKApp exists only inside the Android app
 let bkSays = null;
 const buzz = ms => app ? app.buzz(ms) : navigator.vibrate?.(ms), hush = () => { if (bkSays?.stop()) link?.send({ op: 'hush' }).catch(() => {}); bkSays = null; };
 const $ = s => document.querySelector(s);
-const AR = { 'Someone else at your desk': 'شخص آخر على مكتبك', 'Show BK\'s calls on the full screen': 'اعرض مكالمات BK على الشاشة كاملة', 'BK closed by itself last time. Send a picture of this:': 'أُغلق BK من تلقاء نفسه في المرة الماضية. أرسل صورة لهذا:', 'Let BK ring like a call': 'اسمح لـ BK أن يرن كالمكالمة', 'Scan the code': 'امسح الكود', 'Close': 'إغلاق', 'On your PC, open BK, then Settings, Phone remote, Pair my phone. Then press the button here.': 'في جهازك افتح BK، ثم الإعدادات، «ريموت الجوال»، «اربط جوالي». بعدها اضغط الزر هنا.', 'Point the camera at the code on your PC': 'وجّه الكاميرا إلى الكود الموجود على جهازك', 'The camera is not allowed. Turn it on for BK in the phone settings.': 'الكاميرا غير مسموحة. فعّلها لـ BK من إعدادات الجوال.', 'The microphone is not allowed. Turn it on for BK in the phone settings.': 'المايك غير مسموح. فعّله لـ BK من إعدادات الجوال.', 'This phone has no speech service. Install or turn on the Google app, or type.': 'لا توجد خدمة كلام في هذا الجوال. ثبّت تطبيق Google أو فعّله، أو اكتب.', 'That is not a BK code.': 'هذا ليس كود BK.', 'BK\'s voice did not come. Here is the text.': 'لم يصل صوت BK. هذا هو النص.', 'locked': 'مقفل', 'BK is awake. Your PC is locked: questions and calendar work, WhatsApp needs you to unlock it.': 'BK صاحي. شاشة جهازك مقفلة: الأسئلة والمواعيد تعمل، لكن الواتساب يحتاج أن تفتح القفل.', 'Wake BK': 'صحّي BK', 'Put BK to sleep': 'نوّم BK', 'BK is awake': 'BK صاحي', 'BK is asleep': 'BK نايم', 'Looking for your PC…': 'أبحث عن جهازك…', 'Your PC is not answering. It may be off or without internet.': 'جهازك لا يرد. ممكن يكون مغلقًا أو بدون إنترنت.', 'Waking BK…': 'أصحّي BK…', 'Thinking…': 'أفكر…', 'Still working…': 'ما زلت أعمل…', 'Listening…': 'أسمعك…', 'Ask BK anything': 'اسأل BK أي شيء', 'Talk': 'تكلم', 'Send': 'إرسال', 'Yes': 'نعم', 'No': 'لا', 'BK wants your OK': 'يحتاج BK موافقتك', 'On your PC, open BK, then Settings, Phone remote, and scan the code with this phone.': 'في جهازك افتح BK، ثم الإعدادات، «ريموت الجوال»، وامسح الكود بهذا الجوال.', 'Your phone\'s clock is wrong. Set it to automatic.': 'ساعة جوالك غير صحيحة. اجعلها تلقائية.', 'This browser cannot listen. Use Chrome, or type.': 'هذا المتصفح لا يسمع. استخدم Chrome أو اكتب.', 'I did not hear anything.': 'لم أسمع شيئًا.', 'I cannot reach the message relay. Try again in a moment.': 'لا أقدر أصل إلى وسيط الرسائل. حاول بعد قليل.', 'No internet on this phone.': 'لا يوجد إنترنت في هذا الجوال.', 'Quieter': 'اخفض الصوت', 'Louder': 'ارفع الصوت', 'Play or pause': 'تشغيل أو إيقاف', 'Mute': 'اكتم', 'Next': 'التالي', 'Command shortened here': 'الأمر مختصر هنا', 'New code saved. This phone is now paired.': 'تم الحفظ. تم ربط هذا الجوال.' };
+const AR = { 'From your PC': 'من جهازك', 'Getting your file…': 'أستلم الملف…', 'Save': 'احفظ', 'Open': 'افتح', 'Saved in Downloads': 'حُفظ في التنزيلات', 'It could not be saved.': 'لم أتمكن من حفظه.', 'No app on this phone opens this kind of file.': 'لا يوجد تطبيق يفتح هذا النوع من الملفات.', 'The file did not arrive completely.': 'لم يصل الملف كاملًا.', 'Try again': 'حاول مرة أخرى', 'This file is no longer on the PC\'s list.': 'لم يعد هذا الملف متاحًا.', 'Someone else at your desk': 'شخص آخر على مكتبك', 'Show BK\'s calls on the full screen': 'اعرض مكالمات BK على الشاشة كاملة', 'BK closed by itself last time. Send a picture of this:': 'أُغلق BK من تلقاء نفسه في المرة الماضية. أرسل صورة لهذا:', 'Let BK ring like a call': 'اسمح لـ BK أن يرن كالمكالمة', 'Scan the code': 'امسح الكود', 'Close': 'إغلاق', 'On your PC, open BK, then Settings, Phone remote, Pair my phone. Then press the button here.': 'في جهازك افتح BK، ثم الإعدادات، «ريموت الجوال»، «اربط جوالي». بعدها اضغط الزر هنا.', 'Point the camera at the code on your PC': 'وجّه الكاميرا إلى الكود الموجود على جهازك', 'The camera is not allowed. Turn it on for BK in the phone settings.': 'الكاميرا غير مسموحة. فعّلها لـ BK من إعدادات الجوال.', 'The microphone is not allowed. Turn it on for BK in the phone settings.': 'المايك غير مسموح. فعّله لـ BK من إعدادات الجوال.', 'This phone has no speech service. Install or turn on the Google app, or type.': 'لا توجد خدمة كلام في هذا الجوال. ثبّت تطبيق Google أو فعّله، أو اكتب.', 'That is not a BK code.': 'هذا ليس كود BK.', 'BK\'s voice did not come. Here is the text.': 'لم يصل صوت BK. هذا هو النص.', 'locked': 'مقفل', 'BK is awake. Your PC is locked: questions and calendar work, WhatsApp needs you to unlock it.': 'BK صاحي. شاشة جهازك مقفلة: الأسئلة والمواعيد تعمل، لكن الواتساب يحتاج أن تفتح القفل.', 'Wake BK': 'صحّي BK', 'Put BK to sleep': 'نوّم BK', 'BK is awake': 'BK صاحي', 'BK is asleep': 'BK نايم', 'Looking for your PC…': 'أبحث عن جهازك…', 'Your PC is not answering. It may be off or without internet.': 'جهازك لا يرد. ممكن يكون مغلقًا أو بدون إنترنت.', 'Waking BK…': 'أصحّي BK…', 'Thinking…': 'أفكر…', 'Still working…': 'ما زلت أعمل…', 'Listening…': 'أسمعك…', 'Ask BK anything': 'اسأل BK أي شيء', 'Talk': 'تكلم', 'Send': 'إرسال', 'Yes': 'نعم', 'No': 'لا', 'BK wants your OK': 'يحتاج BK موافقتك', 'On your PC, open BK, then Settings, Phone remote, and scan the code with this phone.': 'في جهازك افتح BK، ثم الإعدادات، «ريموت الجوال»، وامسح الكود بهذا الجوال.', 'Your phone\'s clock is wrong. Set it to automatic.': 'ساعة جوالك غير صحيحة. اجعلها تلقائية.', 'This browser cannot listen. Use Chrome, or type.': 'هذا المتصفح لا يسمع. استخدم Chrome أو اكتب.', 'I did not hear anything.': 'لم أسمع شيئًا.', 'I cannot reach the message relay. Try again in a moment.': 'لا أقدر أصل إلى وسيط الرسائل. حاول بعد قليل.', 'No internet on this phone.': 'لا يوجد إنترنت في هذا الجوال.', 'Quieter': 'اخفض الصوت', 'Louder': 'ارفع الصوت', 'Play or pause': 'تشغيل أو إيقاف', 'Mute': 'اكتم', 'Next': 'التالي', 'Command shortened here': 'الأمر مختصر هنا', 'New code saved. This phone is now paired.': 'تم الحفظ. تم ربط هذا الجوال.' };
 let lang = localStorage.lang || (navigator.language.startsWith('ar') ? 'ar' : 'en');
 const t = s => lang === 'ar' ? AR[s] || s : s;
 const PATH = { mic: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3', stop: 'M7 7h10v10H7z', send: 'M5 12h14M13 6l6 6-6 6', down: 'M4 9v6h4l5 4V5L8 9zM17 12h5', up: 'M4 9v6h4l5 4V5L8 9zM17 12h5M19.500 9.500v5', mute: 'M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6', play: 'M5 5l8 7-8 7zM17 5v14M21 5v14', next: 'M5 5l10 7-10 7zM19 5v14' };
@@ -32,17 +32,19 @@ async function send(m, patience = 9000) {
 function got(m) {
   if (m.op === 'voice') return void (bkSays?.q === m.q && bkSays.add(m));
   if (m.op === 'pic') return guest(m);
+  if (m.op === 'files') return offered(m.list);
+  if (m.op === 'piece') return piece(m);
   if (m.op === 'push') return void app?.push?.(JSON.stringify(m.set));
   if (m.op === 'feel') return ghost.feel(['mad', 'shy'].includes(m.feel) ? m.feel : '');
   if (m.op === 'busy') { if (m.q === pending) { clearTimeout(timer); timer = setTimeout(() => { pending = null; show('idle', t('Your PC is not answering. It may be off or without internet.')); paint(); }, 150000); show('thinking', t('Still working…')); } return; }
   clearTimeout(timer); clearTimeout(hi);
   if (m.op === 'clock') { pending = null; show('idle', t('Your phone\'s clock is wrong. Set it to automatic.')); }
-  if (m.op === 'state') { on = m.on; $('#pc').textContent = (m.pc || '') + (m.locked ? ' · ' + t('locked') : ''); $('#pc').title = ''; if (!pending) show(on ? 'idle' : 'asleep', t(!on ? 'BK is asleep' : m.locked ? 'BK is awake. Your PC is locked: questions and calendar work, WhatsApp needs you to unlock it.' : 'BK is awake')); if (m.woke) buzz(60); if (want) doWant(); signUp(); askPic(); }
+  if (m.op === 'state') { on = m.on; $('#pc').textContent = (m.pc || '') + (m.locked ? ' · ' + t('locked') : ''); $('#pc').title = ''; if (!pending) show(on ? 'idle' : 'asleep', t(!on ? 'BK is asleep' : m.locked ? 'BK is awake. Your PC is locked: questions and calendar work, WhatsApp needs you to unlock it.' : 'BK is awake')); if (m.woke) buzz(60); if (want) doWant(); signUp(); askPic(); askFiles(); }
   if (m.op === 'confirm') confirmCard(m);
   if (m.op === 'reply') {
     if (m.q && m.q !== pending) return; $('#talk').replaceChildren(); /* only the answer to the current task stays */ pending = null; on = true; show('idle');
     for (const c of m.cards || []) { const b = el('div', 'card', el('h3', '', c.title), ...(c.lines || []).map(x => line('', x)), c.steps && el('ol', '', ...c.steps.map(x => el('li', '', x)))); b.dir = 'auto'; say(b); }
-    say(line(m.error ? 'err' : 'bk', m.text)); if (m.voiced && voice) sayWithBK(m.q);
+    say(line(m.error ? 'err' : 'bk', m.text)); if (m.voiced && voice) sayWithBK(m.q); askFiles();
   }
   paint();
 }
@@ -84,6 +86,40 @@ function guest(m) {
   if (m.at <= (+localStorage.pic || 0)) return; if (bits.at !== m.at) bits = { at: m.at, p: [] }; bits.p[m.k] = m.d; if (bits.p.filter(Boolean).length < m.n) return;
   const img = el('img'); img.src = URL.createObjectURL(new Blob(bits.p.map(d => Uint8Array.from(atob(d), c => c.charCodeAt(0))), { type: 'image/jpeg' })); img.alt = t('Someone else at your desk'); img.style.cssText = 'width:100%;border-radius:14px;display:block';
   localStorage.pic = m.at; bits = { at: 0 }; const b = el('div', 'card guest', el('h3', '', t('Someone else at your desk')), line('', new Date(m.at).toLocaleString(lang === 'ar' ? 'ar-u-nu-latn-ca-gregory' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })), img); say(b); buzz(60);
+}
+// Files the user asked for: fetched a few pieces at a time, lost ones again, then shown with a button to save.
+let file = null, todo = [];
+const askFiles = () => { if (link && !file) link.send({ op: 'files', since: +localStorage.file || 0 }).catch(() => {}); };
+function offered(list) { if (!Array.isArray(list) || file) return; todo = list.filter(x => x.at > (+localStorage.file || 0) && x.n > 0 && x.n < 2000); nextFile(); }
+function nextFile() {
+  const x = todo.shift(); if (!x) { file = null; return; }
+  const text = line('', ''); file = { ...x, got: [], have: 0, text, tries: 0, box: el('div', 'card guest', el('h3', '', t('From your PC')), line('', x.name), text) }; say(file.box); fetchMore();
+}
+function fetchMore() {
+  const f = file; if (!f) return; clearTimeout(f.timer); f.text.textContent = `${t('Getting your file…')} ${Math.floor(f.have / f.n * 100)}%`;
+  f.want = []; for (let k = 0; k < f.n && f.want.length < 6; k++) if (!f.got[k]) f.want.push(k);
+  link.send({ op: 'piece', id: f.id, k: f.want }).catch(() => {});
+  f.timer = setTimeout(() => { if (file !== f) return; if (++f.tries > 8) return failed(f, 'The file did not arrive completely.'); fetchMore(); }, 7000);
+}
+function failed(f, why) { clearTimeout(f.timer); file = null; todo = []; f.text.textContent = t(why); const b = el('button', 'pill', t('Try again')); b.onclick = () => { f.box.remove(); askFiles(); }; f.box.append(b); }
+function piece(m) {
+  const f = file; if (!f || m.id !== f.id) return; if (m.gone) { localStorage.file = f.at; clearTimeout(f.timer); f.text.textContent = t('This file is no longer on the PC\'s list.'); return nextFile(); }
+  if (!(m.k >= 0 && m.k < f.n) || f.got[m.k]) return; f.got[m.k] = Uint8Array.from(atob(m.d), c => c.charCodeAt(0)); f.have++; f.tries = 0;
+  if (f.have === f.n) { clearTimeout(f.timer); if (f.got.reduce((n, p) => n + p.length, 0) !== f.size) return failed(f, 'The file did not arrive completely.'); localStorage.file = f.at; arrived(f); return nextFile(); }
+  if (f.want.every(k => f.got[k])) fetchMore();
+}
+const KIND = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp', pdf: 'application/pdf', txt: 'text/plain', csv: 'text/csv', mp4: 'video/mp4', mov: 'video/quicktime', mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4', zip: 'application/zip', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' };
+function arrived(f) {
+  const type = KIND[/\.(\w+)$/.exec(f.name)?.[1].toLowerCase()] || 'application/octet-stream', blob = new Blob(f.got, { type }); f.text.textContent = f.size < 1e5 ? Math.ceil(f.size / 1e3) + ' KB' : (f.size / 1e6).toFixed(1) + ' MB'; buzz(60);
+  if (type.startsWith('image/')) { const img = el('img'); img.src = URL.createObjectURL(blob); img.alt = f.name; img.style.cssText = 'width:100%;border-radius:14px;display:block;margin:10px 0'; f.box.append(img); }
+  const b = el('button', 'pill full', t('Save')); f.box.append(b);
+  b.onclick = () => {
+    if (!app?.saveStart) { const a = el('a'); a.href = URL.createObjectURL(blob); a.download = f.name; a.click(); return; }
+    let where = ''; if (app.saveStart(f.name, type)) { let ok = true; for (const p of f.got) { let s = ''; for (let i = 0; i < p.length; i += 8192) s += String.fromCharCode(...p.subarray(i, i + 8192)); if (!(ok = app.saveMore(btoa(s)))) break; } where = app.saveEnd(ok); }
+    if (!where) { f.text.textContent = t('It could not be saved.'); return; }
+    f.text.textContent = t('Saved in Downloads'); b.textContent = t('Open'); b.onclick = () => { if (!app.openSaved(where, type)) f.text.textContent = t('No app on this phone opens this kind of file.'); };
+  };
+  f.box.scrollIntoView({ behavior: 'smooth', block: 'end' });
 }
 // Notifications: the PC sends the settings, Android signs up, and the PC gets this phone's address.
 let signed = false;
