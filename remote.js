@@ -1,7 +1,8 @@
 import { mountGhost } from './ghost.js';
 import { makeLink, importSecret, unb64 } from './link.js';
 const app = window.BKApp, voiceOut = window.speechSynthesis; // BKApp exists only inside the Android app
-const buzz = ms => app ? app.buzz(ms) : navigator.vibrate?.(ms), hush = () => app ? app.hush() : voiceOut?.cancel();
+let bkSays = null;
+const buzz = ms => app ? app.buzz(ms) : navigator.vibrate?.(ms), hush = () => { bkSays?.stop(); app ? app.hush() : voiceOut?.cancel(); };
 const $ = s => document.querySelector(s);
 const AR = { 'Scan the code': 'امسح الكود', 'Close': 'إغلاق', 'On your PC, open BK, then Settings, Phone remote, Pair my phone. Then press the button here.': 'في جهازك افتح BK، ثم الإعدادات، «ريموت الجوال»، «اربط جوالي». بعدها اضغط الزر هنا.', 'Point the camera at the code on your PC': 'وجّه الكاميرا إلى الكود الموجود على جهازك', 'The camera is not allowed. Turn it on for BK in the phone settings.': 'الكاميرا غير مسموحة. فعّلها لـ BK من إعدادات الجوال.', 'The microphone is not allowed. Turn it on for BK in the phone settings.': 'المايك غير مسموح. فعّله لـ BK من إعدادات الجوال.', 'This phone has no speech service. Install or turn on the Google app, or type.': 'لا توجد خدمة كلام في هذا الجوال. ثبّت تطبيق Google أو فعّله، أو اكتب.', 'That is not a BK code.': 'هذا ليس كود BK.', 'This phone has no voice for this language.': 'لا يوجد صوت لهذه اللغة في هذا الجوال.', 'locked': 'مقفل', 'BK is awake. Your PC is locked: questions and calendar work, WhatsApp needs you to unlock it.': 'BK صاحي. شاشة جهازك مقفلة: الأسئلة والمواعيد تعمل، لكن الواتساب يحتاج أن تفتح القفل.', 'Wake BK': 'صحّي BK', 'Put BK to sleep': 'نوّم BK', 'BK is awake': 'BK صاحي', 'BK is asleep': 'BK نايم', 'Looking for your PC…': 'أبحث عن جهازك…', 'Your PC is not answering. It may be off or without internet.': 'جهازك لا يرد. ممكن يكون مغلقًا أو بدون إنترنت.', 'Waking BK…': 'أصحّي BK…', 'Thinking…': 'أفكر…', 'Still working…': 'ما زلت أعمل…', 'Listening…': 'أسمعك…', 'Ask BK anything': 'اسأل BK أي شيء', 'Talk': 'تكلم', 'Send': 'إرسال', 'Yes': 'نعم', 'No': 'لا', 'BK wants your OK': 'يحتاج BK موافقتك', 'On your PC, open BK, then Settings, Phone remote, and scan the code with this phone.': 'في جهازك افتح BK، ثم الإعدادات، «ريموت الجوال»، وامسح الكود بهذا الجوال.', 'Your phone\'s clock is wrong. Set it to automatic.': 'ساعة جوالك غير صحيحة. اجعلها تلقائية.', 'This browser cannot listen. Use Chrome, or type.': 'هذا المتصفح لا يسمع. استخدم Chrome أو اكتب.', 'I did not hear anything.': 'لم أسمع شيئًا.', 'I cannot reach the message relay. Try again in a moment.': 'لا أقدر أصل إلى وسيط الرسائل. حاول بعد قليل.', 'No internet on this phone.': 'لا يوجد إنترنت في هذا الجوال.', 'Quieter': 'اخفض الصوت', 'Louder': 'ارفع الصوت', 'Play or pause': 'تشغيل أو إيقاف', 'Mute': 'اكتم', 'Next': 'التالي', 'Command shortened here': 'الأمر مختصر هنا', 'New code saved. This phone is now paired.': 'تم الحفظ. تم ربط هذا الجوال.' };
 let lang = localStorage.lang || (navigator.language.startsWith('ar') ? 'ar' : 'en');
@@ -30,6 +31,7 @@ async function send(m, patience = 9000) {
   catch (e) { pending = null; show(on ? 'idle' : 'asleep', ''); $('#status').textContent = t(!navigator.onLine ? 'No internet on this phone.' : 'I cannot reach the message relay. Try again in a moment.'); paint(); }
 }
 function got(m) {
+  if (m.op === 'voice') return void (bkSays?.q === m.q && bkSays.add(m));
   if (m.op === 'feel') return ghost.feel(['mad', 'shy'].includes(m.feel) ? m.feel : '');
   if (m.op === 'busy') { if (m.q === pending) { clearTimeout(timer); timer = setTimeout(() => { pending = null; show('idle', t('Your PC is not answering. It may be off or without internet.')); paint(); }, 150000); show('thinking', t('Still working…')); } return; }
   clearTimeout(timer); clearTimeout(hi);
@@ -39,7 +41,7 @@ function got(m) {
   if (m.op === 'reply') {
     if (m.q && m.q !== pending) return; $('#talk').replaceChildren(); /* only the answer to the current task stays */ pending = null; on = true; show('idle');
     for (const c of m.cards || []) { const b = el('div', 'card', el('h3', '', c.title), ...(c.lines || []).map(x => line('', x)), c.steps && el('ol', '', ...c.steps.map(x => el('li', '', x)))); b.dir = 'auto'; say(b); }
-    say(line(m.error ? 'err' : 'bk', m.text)); if (!m.error) speak(m.text);
+    say(line(m.error ? 'err' : 'bk', m.text)); if (!m.error) m.voiced && voice ? sayWithBK(m.q, m.text) : speak(m.text);
   }
   paint();
 }
@@ -49,11 +51,34 @@ function confirmCard(m) {
   const pre = el('pre', '', m.detail + (m.cut ? '…' : '')); pre.dir = 'auto'; say(el('div', 'card', el('h3', '', t('BK wants your OK')), line('', m.title), m.detail && pre, m.cut && line('', t('Command shortened here')), acts)); show('listening', t('BK wants your OK')); buzz(180);
 }
 let voice = localStorage.quiet !== '1';
+// BK's own voice, made on the PC. It arrives sentence by sentence and is played in order. If it does not come, the phone's voice takes over.
+let sound = null;
+const ready = () => { try { sound ??= new AudioContext(); if (sound.state === 'suspended') sound.resume().catch(() => {}); } catch {} return sound; };
+function sayWithBK(q, text) {
+  hush(); if (!ready()) return speak(text);
+  const parts = new Map(); let at = 0, src = null, beat = null, wait = null, over = false, started = false, last = Infinity, rest = null;
+  const quiet = () => { clearInterval(beat); ghost.level(0); }, end = () => { if (over) return; over = true; clearTimeout(wait); quiet(); if (bkSays === me) bkSays = null; if (mood === 'speaking') show('idle'); };
+  const later = ms => { clearTimeout(wait); wait = setTimeout(() => { if (over || src) return; const mine = !started; end(); if (mine) speak(text); }, ms); };
+  const next = async () => {
+    if (over || src) return; if (at > last) return end();
+    if (rest && at >= rest.i) { const r = rest.text; end(); return speak(r); }
+    const p = parts.get(at); if (!p || p.got < p.n) return later(started ? 15000 : 12000);
+    src = {}; clearTimeout(wait); parts.delete(at++);
+    try {
+      const all = p.bits.map(b => Uint8Array.from(atob(b), c => c.charCodeAt(0))), one = new Uint8Array(all.reduce((n, b) => n + b.length, 0)); let o = 0; for (const b of all) { one.set(b, o); o += b.length; }
+      const heard = await sound.decodeAudioData(one.buffer); if (over) return;
+      const eye = sound.createAnalyser(), wave = new Uint8Array(eye.fftSize = 512); src = sound.createBufferSource(); src.buffer = heard; src.connect(eye); eye.connect(sound.destination); src.onended = () => { quiet(); src = null; next(); };
+      started = true; show('speaking'); src.start(); clearInterval(beat); beat = setInterval(() => { eye.getByteTimeDomainData(wave); ghost.level(Math.min(1, Math.max(...wave.map(v => Math.abs(v - 128))) / 70)); }, 60);
+    } catch { src = null; if (!started) { end(); return speak(text); } next(); }
+  };
+  const me = bkSays = { q, stop: () => { if (over) return; end(); try { src?.stop?.(); } catch {} if (link) link.send({ op: 'hush' }).catch(() => {}); }, add: m => { if (over) return; if (m.rest) rest = { i: m.i, text: m.rest }; else { const p = parts.get(m.i) || { n: m.n, got: 0, bits: [] }; if (p.bits[m.k] === undefined) { p.bits[m.k] = m.d; p.got++; } parts.set(m.i, p); if (m.last) last = m.i; } next(); } };
+  later(12000);
+}
 function speak(text) {
   hush(); if (!voice) return; const ar = /[\u0600-\u06ff]/.test(text); if (app) return app.speak(text, ar ? 'ar' : 'en-US'); if (!voiceOut) return; const u = new SpeechSynthesisUtterance(text); u.lang = ar ? 'ar' : 'en-US';
   const w = setInterval(() => ghost.level(Math.random() * .6), 110); u.onstart = () => show('speaking'); u.onend = u.onerror = () => { clearInterval(w); ghost.level(0); if (mood === 'speaking') show('idle'); }; voiceOut.speak(u);
 }
-function ask(text) { text = text.trim(); if (!text || pending || !link) return; hush(); $('#talk').replaceChildren(); pending = ++q + '-' + Date.now(); show('thinking', t('Thinking…')); paint(); send({ op: 'ask', text, q: pending }, 20000); }
+function ask(text) { text = text.trim(); if (!text || pending || !link) return; hush(); ready(); $('#talk').replaceChildren(); pending = ++q + '-' + Date.now(); show('thinking', t('Thinking…')); paint(); send({ op: 'ask', text, q: pending, voice }, 20000); }
 let ear = null, heard = '';
 function heardAll(problem) {
   ear = null; ghost.level(0); $('#mic').classList.remove('on'); $('#mic').replaceChildren(icon('mic')); $('#text').value = '';

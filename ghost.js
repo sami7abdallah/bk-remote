@@ -41,6 +41,10 @@ export function mountGhost(host) {
   el('stop', { offset: '.35', 'stop-color': '#f0281e' }, grad); el('stop', { offset: '.85', 'stop-color': '#f0281e', 'stop-opacity': 0 }, grad);
   const red = el('path', { fill: `url(#${id})`, opacity: 0 }, g);
   const cheeks = EYES.map(([cx], i) => el('ellipse', { cx: cx + (i ? 13 : -13), cy: 108, rx: 9.5, ry: 6, fill: '#ff4d5e', opacity: 0 }, g));
+  // Headset for when music plays, dark with a white edge so it shows on any background.
+  const phones = el('g', { opacity: 0 }, g), band = 'M46 82C44 -6 157 -6 155 82';
+  el('path', { d: band, fill: 'none', stroke: '#fff', 'stroke-width': 11, 'stroke-linecap': 'round' }, phones); el('path', { d: band, fill: 'none', stroke: '#2b2b2b', 'stroke-width': 7, 'stroke-linecap': 'round' }, phones);
+  for (const x of [35, 145.8]) { el('rect', { x, y: 68, width: 20, height: 38, rx: 9, fill: '#2b2b2b', stroke: '#fff', 'stroke-width': 2.4 }, phones); el('rect', { x: x + 6.5, y: 77, width: 7, height: 20, rx: 3.5, fill: '#fff' }, phones); }
   const flower = el('g', { opacity: 0 }, g); // a flower on its head when it is shy
   for (let i = 0; i < 5; i++) { const a = (i * 72 - 90) * Math.PI / 180; el('circle', { cx: (Math.cos(a) * 9.5).toFixed(2), cy: (Math.sin(a) * 9.5).toFixed(2), r: 7.6, fill: '#ff3b57', stroke: '#c81e3a', 'stroke-width': 1 }, flower); }
   el('circle', { cx: 0, cy: 0, r: 5.6, fill: '#ffd34d' }, flower);
@@ -51,7 +55,7 @@ export function mountGhost(host) {
   const zs = [0, 1, 2].map(() => { const z = el('text', { fill: '#fff', 'font-size': 26, 'font-weight': 700, 'font-family': 'Segoe UI, Roboto, sans-serif', opacity: 0 }, svg); z.textContent = 'Z'; return z; });
 
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const s = { state: 'idle', level: 0, lv: 0, look: [0, 0], cur: [0, 0], amp: 1, speed: 1, phase: 0, feel: '', doze: 0, mad: 0, shy: 0, lid: [1, 1], face: null, head: [0, 0], open: 1, nextBlink: 2500, blinkAt: -1e4, wide: 1 };
+  const s = { state: 'idle', level: 0, lv: 0, look: [0, 0], cur: [0, 0], amp: 1, speed: 1, phase: 0, feel: '', doze: 0, music: false, groove: 0, wear: 0, beat: 0, mad: 0, shy: 0, lid: [1, 1], face: null, head: [0, 0], open: 1, nextBlink: 2500, blinkAt: -1e4, wide: 1 };
   addEventListener('pointermove', e => {
     const r = svg.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height * .46), m = Math.hypot(dx, dy) || 1, k = Math.min(1, m / 260);
     s.look = [dx / m * k * 5, dy / m * k * 5];
@@ -63,7 +67,7 @@ export function mountGhost(host) {
     const dt = Math.min(50, now - last); last = now;
     const st = s.state, k = 1 - Math.pow(.004, dt / 1000);
     s.lv = ease(s.lv, s.level, 1 - Math.pow(.00001, dt / 1000));
-    s.amp = ease(s.amp, { idle: 1, listening: .6, thinking: 1.7, speaking: 1.2, asleep: .4 }[st], k);
+    s.amp = ease(s.amp, { idle: 1, listening: .6, thinking: 1.7, speaking: 1.2, asleep: .4 }[st] + s.groove * .8, k);
     s.speed = ease(s.speed, { idle: 1, listening: .8, thinking: 2.4, speaking: 1.5, asleep: .4 }[st], k);
     if (!still.matches) s.phase += dt / 1000 * s.speed;
     const t = s.phase;
@@ -77,10 +81,14 @@ export function mountGhost(host) {
     flower.setAttribute('opacity', Math.min(1, s.shy * 1.5).toFixed(3)); flower.setAttribute('transform', `translate(131 37) rotate(${(still.matches ? 0 : Math.sin(s.phase * 1.6) * 8).toFixed(2)}) scale(${(.3 + .8 * s.shy).toFixed(3)})`);
     brows.forEach(b => { b.setAttribute('opacity', s.mad.toFixed(3)); b.setAttribute('transform', `translate(${s.cur[0].toFixed(2)} ${s.cur[1].toFixed(2)})`); });
     cheeks.forEach(c => c.setAttribute('transform', `translate(${s.cur[0].toFixed(2)} ${s.cur[1].toFixed(2)})`));
-    const bob = still.matches ? 0 : Math.sin(t * 1.4) * 3;
-    const sq = 1 + s.lv * .06;
+    // Music: it bounces and sways on every beat, and spins all the way round every sixteen beats.
+    s.wear = ease(s.wear, s.music && st !== 'asleep' ? 1 : 0, k); s.groove = ease(s.groove, s.music && ['idle', 'speaking'].includes(st) && !still.matches ? 1 : 0, k); s.beat = s.groove < .01 ? 0 : s.beat + dt / 500;
+    const jump = Math.abs(Math.sin(s.beat * Math.PI)) * s.groove, turnAt = Math.max(0, s.beat % 16 - 14) / 2, spin = s.music ? 360 * turnAt * turnAt * (3 - 2 * turnAt) : 0, sway = Math.sin(s.beat * Math.PI) * 13 * s.groove * (1 - Math.sin(turnAt * Math.PI));
+    phones.setAttribute('opacity', s.wear.toFixed(3)); phones.setAttribute('transform', `translate(0 ${((s.wear - 1) * 26).toFixed(2)})`);
+    const bob = still.matches ? 0 : Math.sin(t * 1.4) * 3 * (1 - s.groove) - jump * 13 + s.groove * 5;
+    const sq = 1 + s.lv * .06 + (jump - .5 * s.groove) * .07;
     const turn = s.face && st !== 'asleep' && !still.matches ? s.face : [0, 0]; s.head = s.head.map((v, i) => ease(v, turn[i], k));
-    g.setAttribute('transform', `translate(${(CX + s.head[0] * 9).toFixed(2)} ${(100 + bob + s.head[1] * 5).toFixed(2)}) rotate(${(s.head[0] * 9).toFixed(2)} 0 50) scale(${(2 - sq).toFixed(4)} ${sq.toFixed(4)}) translate(${-CX} -100)`);
+    g.setAttribute('transform', `translate(${(CX + s.head[0] * 9).toFixed(2)} ${(100 + bob + s.head[1] * 5).toFixed(2)}) rotate(${(s.head[0] * 9).toFixed(2)} 0 50) rotate(${(sway + spin).toFixed(2)}) scale(${(2 - sq).toFixed(4)} ${sq.toFixed(4)}) translate(${-CX} -100)`);
 
     let look = s.face ? [s.face[0] * 9, s.face[1] * 6] : s.look;
     if (st === 'thinking') look = [Math.sin(t * 1.1) * 6, -5];
@@ -110,5 +118,5 @@ export function mountGhost(host) {
   }
   requestAnimationFrame(frame);
   let calm; // a feeling passes after a while
-  return { feel: v => { s.feel = v; clearTimeout(calm); if (v) calm = setTimeout(() => { s.feel = ''; }, 14000); }, follow: p => { s.face = p; }, set: v => { s.state = v; host.dataset.state = v; }, level: v => { s.level = Math.max(0, Math.min(1, v)); } };
+  return { music: on => { s.music = !!on; }, feel: v => { s.feel = v; clearTimeout(calm); if (v) calm = setTimeout(() => { s.feel = ''; }, 14000); }, follow: p => { s.face = p; }, set: v => { s.state = v; host.dataset.state = v; }, level: v => { s.level = Math.max(0, Math.min(1, v)); } };
 }
