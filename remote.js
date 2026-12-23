@@ -30,13 +30,14 @@ async function send(m, patience = 9000) {
   catch (e) { pending = null; show(on ? 'idle' : 'asleep', ''); $('#status').textContent = t(!navigator.onLine ? 'No internet on this phone.' : 'I cannot reach the message relay. Try again in a moment.'); paint(); }
 }
 function got(m) {
+  if (m.op === 'feel') return ghost.feel(['mad', 'shy'].includes(m.feel) ? m.feel : '');
   if (m.op === 'busy') { if (m.q === pending) { clearTimeout(timer); timer = setTimeout(() => { pending = null; show('idle', t('Your PC is not answering. It may be off or without internet.')); paint(); }, 150000); show('thinking', t('Still working…')); } return; }
   clearTimeout(timer); clearTimeout(hi);
   if (m.op === 'clock') { pending = null; show('idle', t('Your phone\'s clock is wrong. Set it to automatic.')); }
   if (m.op === 'state') { on = m.on; $('#pc').textContent = (m.pc || '') + (m.locked ? ' · ' + t('locked') : ''); $('#pc').title = ''; if (!pending) show(on ? 'idle' : 'asleep', t(!on ? 'BK is asleep' : m.locked ? 'BK is awake. Your PC is locked: questions and calendar work, WhatsApp needs you to unlock it.' : 'BK is awake')); if (m.woke) buzz(60); if (want) doWant(); }
   if (m.op === 'confirm') confirmCard(m);
   if (m.op === 'reply') {
-    if (m.q && m.q !== pending) return; pending = null; on = true; show('idle');
+    if (m.q && m.q !== pending) return; $('#talk').replaceChildren(); /* only the answer to the current task stays */ pending = null; on = true; show('idle');
     for (const c of m.cards || []) { const b = el('div', 'card', el('h3', '', c.title), ...(c.lines || []).map(x => line('', x)), c.steps && el('ol', '', ...c.steps.map(x => el('li', '', x)))); b.dir = 'auto'; say(b); }
     say(line(m.error ? 'err' : 'bk', m.text)); if (!m.error) speak(m.text);
   }
@@ -52,7 +53,7 @@ function speak(text) {
   hush(); if (!voice) return; const ar = /[\u0600-\u06ff]/.test(text); if (app) return app.speak(text, ar ? 'ar' : 'en-US'); if (!voiceOut) return; const u = new SpeechSynthesisUtterance(text); u.lang = ar ? 'ar' : 'en-US';
   const w = setInterval(() => ghost.level(Math.random() * .6), 110); u.onstart = () => show('speaking'); u.onend = u.onerror = () => { clearInterval(w); ghost.level(0); if (mood === 'speaking') show('idle'); }; voiceOut.speak(u);
 }
-function ask(text) { text = text.trim(); if (!text || pending || !link) return; hush(); say(line('me', text)); pending = ++q + '-' + Date.now(); show('thinking', t('Thinking…')); paint(); send({ op: 'ask', text, q: pending }, 20000); }
+function ask(text) { text = text.trim(); if (!text || pending || !link) return; hush(); $('#talk').replaceChildren(); pending = ++q + '-' + Date.now(); show('thinking', t('Thinking…')); paint(); send({ op: 'ask', text, q: pending }, 20000); }
 let ear = null, heard = '';
 function heardAll(problem) {
   ear = null; ghost.level(0); $('#mic').classList.remove('on'); $('#mic').replaceChildren(icon('mic')); $('#text').value = '';

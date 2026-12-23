@@ -36,10 +36,17 @@ export function mountGhost(host) {
   const rings = [0, 1, 2].map(() => el('circle', { cx: CX, cy: 100, r: 70, fill: 'none', stroke: '#fff', 'stroke-width': 1, opacity: 0 }, svg));
   const g = el('g', {}, svg);
   const body = el('path', { d: outline(), fill: '#fff' }, g);
+  // The only colours BK has: a red face when it is mad, pink cheeks when it is shy.
+  const id = 'mad' + Math.random().toString(36).slice(2, 7), grad = el('linearGradient', { id, x1: 0, y1: 0, x2: 0, y2: 1 }, el('defs', {}, svg));
+  el('stop', { offset: '.35', 'stop-color': '#f0281e' }, grad); el('stop', { offset: '.85', 'stop-color': '#f0281e', 'stop-opacity': 0 }, grad);
+  const red = el('path', { fill: `url(#${id})`, opacity: 0 }, g);
+  const cheeks = EYES.map(([cx], i) => el('ellipse', { cx: cx + (i ? 13 : -13), cy: 108, rx: 9.5, ry: 6, fill: '#ff7d9c', opacity: 0 }, g));
   const eyes = EYES.map(([cx, cy]) => el('ellipse', { cx, cy, rx: EYE_R, ry: EYE_R, fill: '#000' }, g));
 
+  const brows = [[70, 74, 93, 83], [130.5, 74, 107.5, 83]].map(([x1, y1, x2, y2]) => el('line', { x1, y1, x2, y2, stroke: '#000', 'stroke-width': 5.5, 'stroke-linecap': 'round', opacity: 0 }, g));
+
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const s = { state: 'idle', level: 0, lv: 0, look: [0, 0], cur: [0, 0], amp: 1, speed: 1, phase: 0, open: 1, nextBlink: 2500, blinkAt: -1e4, wide: 1 };
+  const s = { state: 'idle', level: 0, lv: 0, look: [0, 0], cur: [0, 0], amp: 1, speed: 1, phase: 0, feel: '', mad: 0, shy: 0, lid: [1, 1], face: null, head: [0, 0], open: 1, nextBlink: 2500, blinkAt: -1e4, wide: 1 };
   addEventListener('pointermove', e => {
     const r = svg.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height * .46), m = Math.hypot(dx, dy) || 1, k = Math.min(1, m / 260);
     s.look = [dx / m * k * 5, dy / m * k * 5];
@@ -54,26 +61,33 @@ export function mountGhost(host) {
     s.speed = ease(s.speed, { idle: 1, listening: .8, thinking: 2.4, speaking: 1.5, asleep: .4 }[st], k);
     if (!still.matches) s.phase += dt / 1000 * s.speed;
     const t = s.phase;
-    body.setAttribute('d', outline(([x, y]) => {
+    const shape = outline(([x, y]) => {
       const w = Math.max(0, (y - 92) / 81), q = w * w;
       return [x + Math.sin(t * 2.1 - y * .055) * 5 * q * s.amp, y + Math.sin(t * 2.6 + x * .11) * 2.6 * q * s.amp + q * s.lv * 7];
-    }));
+    });
+    body.setAttribute('d', shape); red.setAttribute('d', shape);
+    s.mad = ease(s.mad, s.feel === 'mad' ? 1 : 0, k); s.shy = ease(s.shy, s.feel === 'shy' ? 1 : 0, k);
+    red.setAttribute('opacity', s.mad.toFixed(3)); for (const c of cheeks) c.setAttribute('opacity', s.shy.toFixed(3));
+    brows.forEach(b => { b.setAttribute('opacity', s.mad.toFixed(3)); b.setAttribute('transform', `translate(${s.cur[0].toFixed(2)} ${s.cur[1].toFixed(2)})`); });
+    cheeks.forEach(c => c.setAttribute('transform', `translate(${s.cur[0].toFixed(2)} ${s.cur[1].toFixed(2)})`));
     const bob = still.matches ? 0 : Math.sin(t * 1.4) * 3;
     const sq = 1 + s.lv * .06;
-    g.setAttribute('transform', `translate(${CX} ${100 + bob}) scale(${(2 - sq).toFixed(4)} ${sq.toFixed(4)}) translate(${-CX} -100)`);
+    const turn = s.face && st !== 'asleep' && !still.matches ? s.face : [0, 0]; s.head = s.head.map((v, i) => ease(v, turn[i], k));
+    g.setAttribute('transform', `translate(${(CX + s.head[0] * 9).toFixed(2)} ${(100 + bob + s.head[1] * 5).toFixed(2)}) rotate(${(s.head[0] * 9).toFixed(2)} 0 50) scale(${(2 - sq).toFixed(4)} ${sq.toFixed(4)}) translate(${-CX} -100)`);
 
-    let look = s.look;
+    let look = s.face ? [s.face[0] * 9, s.face[1] * 6] : s.look;
     if (st === 'thinking') look = [Math.sin(t * 1.1) * 6, -5];
-    if (st === 'listening') look = [0, -1];
+    if (st === 'listening' && !s.face) look = [0, -1];
     s.cur = s.cur.map((v, i) => ease(v, look[i], k * 1.4 > 1 ? 1 : k * 1.4));
     if (now > s.nextBlink) { s.blinkAt = now; s.nextBlink = now + 2200 + Math.random() * 3800; }
     const b = (now - s.blinkAt) / 170, blink = b < 1 ? Math.abs(b * 2 - 1) : 1;
+    s.lid = s.lid.map((v, i) => ease(v, s.face?.[2 + i] ?? 1, Math.min(1, dt / 55))); // its eyes close with the person's eyes
     s.open = ease(s.open, st === 'asleep' ? .08 : 1, k);
     s.wide = ease(s.wide, st === 'listening' ? 1.16 : 1, k);
     eyes.forEach((e, i) => {
       e.setAttribute('cx', EYES[i][0] + s.cur[0]); e.setAttribute('cy', EYES[i][1] + s.cur[1]);
       e.setAttribute('rx', EYE_R * s.wide);
-      e.setAttribute('ry', Math.max(.8, EYE_R * s.wide * s.open * (st === 'asleep' ? 1 : blink)));
+      e.setAttribute('ry', Math.max(1.3, EYE_R * s.wide * s.open * s.lid[i] * (st === 'asleep' ? 1 : blink)));
     });
     rings.forEach((r, i) => {
       const on = st === 'listening' && !still.matches, p = (now / 2400 + i / 3) % 1;
@@ -82,5 +96,6 @@ export function mountGhost(host) {
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-  return { set: v => { s.state = v; host.dataset.state = v; }, level: v => { s.level = Math.max(0, Math.min(1, v)); } };
+  let calm; // a feeling passes after a while
+  return { feel: v => { s.feel = v; clearTimeout(calm); if (v) calm = setTimeout(() => { s.feel = ''; }, 14000); }, follow: p => { s.face = p; }, set: v => { s.state = v; host.dataset.state = v; }, level: v => { s.level = Math.max(0, Math.min(1, v)); } };
 }
