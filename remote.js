@@ -125,7 +125,7 @@ function arrived(f) {
 let signed = false;
 function signUp() { if (signed || !app?.push) return; signed = true; link.send({ op: 'push' }).catch(() => { signed = false; }); }
 window.bkPush = token => {
-  if (token) link?.send({ op: 'token', token }).catch(() => {}); else signed = false;
+  if (token) link?.send({ op: 'token', token, games: app?.games?.() === true }).catch(() => {}); else signed = false;
   if (token && !app.canRing()) { const b = el('button', 'pill', t('Let BK ring like a call')); b.onclick = () => { app.allowRing(); b.remove(); }; say(b); }
   if (token && app.canCover && !app.canCover()) { const b = el('button', 'pill', t('Show BK\'s calls on the full screen')); b.onclick = () => { app.allowCover(); b.remove(); }; say(b); }
 };
